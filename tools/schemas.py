@@ -1,3 +1,20 @@
+# schemas.py — OpenAI "tools" array (what the model is allowed to call).
+#
+# Shape (required by Chat Completions):
+#   {
+#     "type": "function",
+#     "function": {
+#       "name": "...",
+#       "description": "...",   # natural language; models lean on this heavily
+#       "parameters": { ... }    # JSON Schema object for the arguments
+#     }
+#   }
+#
+# Gemini counterpart (devdevbot): types.FunctionDeclaration + types.Schema.
+# Same idea, different type system — here it's just nested dicts.
+#
+# Tip: descriptions are part of the *prompt*. Vague descriptions → wrong args.
+
 # OpenAI Chat Completions tool definitions (JSON Schema parameters)
 
 TOOLS = [
@@ -19,6 +36,7 @@ TOOLS = [
                         ),
                     },
                 },
+                # directory is optional — default "." is applied in the Python helper
             },
         },
     },
@@ -59,7 +77,7 @@ TOOLS = [
                     },
                     "content": {
                         "type": "string",
-                        "description": "Full file contents to write.",
+                        "description": "The full text that will be written to the file.",
                     },
                 },
                 "required": ["file_path", "content"],

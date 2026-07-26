@@ -1,3 +1,9 @@
+# read_file.py — get_file_content tool implementation.
+#
+# Truncation matters: agent history re-sends every prior tool result each turn.
+# Unbounded file reads will blow context on both cloud and local models.
+# We read MAX_CHARS+1 so we can set truncated=true without a second pass.
+
 from __future__ import annotations
 
 import os
@@ -20,6 +26,7 @@ def get_file_content(working_directory: str, file_path: str) -> dict:
 
     try:
         with open(target, "r", encoding="utf-8", errors="replace") as f:
+            # errors="replace" keeps binary-ish files from crashing the tool
             content = f.read(MAX_CHARS + 1)
         truncated = len(content) > MAX_CHARS
         if truncated:

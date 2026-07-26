@@ -51,13 +51,26 @@ uv run python main.py --verbose "Read main.py and explain what it does"
 ## Layout
 
 ```text
-main.py           # agent loop
+main.py           # agent loop  ← start reading here (learning map at top)
 config.py         # limits, sandbox, endpoint defaults
-prompts.py        # system prompt
-tools/            # schemas, dispatch, sandbox tools, cache
+prompts.py        # system prompt (model-facing policy)
+tools/
+  schemas.py      # OpenAI tools[] JSON Schema
+  dispatch.py     # name → function, whitelist, cache
+  paths.py        # sandbox path containment
+  cache.py        # read memo + clear on write
+  list_dir.py / read_file.py / write_file.py / run_python.py
 workspace/        # default sandbox (sample calculator)
 tests/            # tool unit tests (no live LLM required)
 ```
+
+### Suggested reading order (learn-by-reading)
+
+1. `main.py` — Chat Completions loop and `tool_call_id` pairing  
+2. `tools/schemas.py` — how tools are advertised to the model  
+3. `tools/dispatch.py` — whitelist + cache  
+4. `tools/paths.py` — why `../` must fail  
+5. One tool file (`read_file.py` or `write_file.py`) for payload shape
 
 ## Tests
 

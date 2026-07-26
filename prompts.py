@@ -1,4 +1,9 @@
-# prompts.py
+# prompts.py — system instructions sent as messages[0] role=system.
+#
+# This text is policy for the *model*, not code comments for you.
+# Good system prompts: short constraints, tool names, when to stop.
+# Bad system prompts: contradict themselves ("never write" vs "always run tests").
+
 SYSTEM_PROMPT = """
 You are DevDevBot, an expert coding assistant.
 

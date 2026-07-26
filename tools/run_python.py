@@ -1,3 +1,13 @@
+# run_python.py — execute a .py file inside the sandbox (subprocess).
+#
+# Important honesty about "sandboxing":
+#   We only check that the *script path* lives under WORKING_DIRECTORY.
+#   The script itself can still open("/etc/passwd") or hit the network.
+#   Path containment ≠ full OS isolation (use containers/VMs for that).
+#
+# Always return a structured dict (kind="run") so main.default_verifier can
+# decide whether a successful exit code is a good place to stop the agent.
+
 from __future__ import annotations
 
 import os
@@ -37,16 +47,17 @@ def run_python_file(
             "details": f'File "{file_path}" is not a Python file.',
         }
 
+    # Same interpreter as the agent (the venv), so deps match local testing.
     cmd = [sys.executable, full_path, *list(args)]
 
     try:
         result = subprocess.run(
             args=cmd,
-            cwd=abs_work_dir,
+            cwd=abs_work_dir,  # relative imports / open("x") start here
             capture_output=True,
             text=True,
-            timeout=10,
-            check=False,
+            timeout=10,  # hang protection for infinite loops
+            check=False,  # we handle non-zero ourselves
         )
     except subprocess.TimeoutExpired as e:
         return {

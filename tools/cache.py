@@ -1,3 +1,14 @@
+# cache.py — tiny in-process memo for expensive/repeated tool results.
+#
+# Why cache reads? Agent loops often re-list "." or re-read the same file.
+# Serving a cached payload avoids disk I/O and shrinks repeated tokens a bit.
+#
+# Why clear on write? If you don't, the model can "read" stale content after
+# an edit — a classic agent footgun (and a bug we fixed vs the older project).
+#
+# Keys must be stable: same logical args → same key. sort_keys=True on JSON
+# makes {"a":1,"b":2} and {"b":2,"a":1} collide correctly.
+
 from __future__ import annotations
 
 import json
@@ -8,6 +19,7 @@ def make_key(name: str, args: dict[str, Any]) -> str:
     try:
         args_str = json.dumps(args, sort_keys=True, separators=(",", ":"))
     except TypeError:
+        # Fallback when something non-JSON-serializable sneaks into args.
         safe = {
             k: (
                 v
@@ -21,7 +33,7 @@ def make_key(name: str, args: dict[str, Any]) -> str:
 
 
 class ToolCache:
-    """In-process cache for read/list tools. Cleared on write."""
+    """In-process cache for read/list tools. Cleared on write (see dispatch)."""
 
     def __init__(self) -> None:
         self._payloads: dict[str, dict] = {}
