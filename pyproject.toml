@@ -1,0 +1,19 @@
+[project]
+name = "devdevbot-openai"
+version = "0.1.0"
+description = "Coding agent using OpenAI-compatible Chat Completions + tools (llama.cpp, etc.)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "openai>=2.48.0",
+    "python-dotenv>=1.2.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
